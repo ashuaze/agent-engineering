@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {buildContext,candidate,estimateTokens,renderContext,validateCompaction} from '../src/context.ts';
+const now=1000;const cfg={tenantId:'a',maxInputTokens:100,reserveOutputTokens:20,reserveSafetyTokens:10,now};
+const mk=(id:string,kind:'system'|'retrieval'='retrieval',tenantId='a',text='some text')=>candidate({id,kind,tenantId,text,priority:5,trust:kind==='system'?'trusted':'untrusted'});
+test('token estimate positive',()=>assert.ok(estimateTokens('hello')>0));
+test('budget reserves output and safety',()=>assert.equal(buildContext([],cfg).budget,70));
+test('tenant isolation',()=>assert.equal(buildContext([mk('x','retrieval','b')],cfg).decisions[0].reason,'tenant_mismatch'));
+test('expiry',()=>assert.equal(buildContext([{...mk('x'),expiresAt:now}],cfg).decisions[0].reason,'expired'));
+test('duplicate ids',()=>assert.equal(buildContext([mk('x'),mk('x')],cfg).decisions[1].reason,'duplicate_id'));
+test('budget overflow',()=>assert.equal(buildContext([mk('x','retrieval','a','x'.repeat(500))],cfg).decisions[0].reason,'budget'));
+test('untrusted quota',()=>assert.equal(buildContext([mk('x','retrieval','a','x'.repeat(90))],cfg).decisions[0].reason,'untrusted_quota'));
+test('reject untrusted system',()=>assert.equal(buildContext([{...mk('x','system'),trust:'untrusted'}],cfg).decisions[0].reason,'untrusted_system'));
+test('stable order',()=>assert.deepEqual(buildContext([mk('z'),mk('a')],cfg).items.map(x=>x.id),['a','z']));
+test('render provenance',()=>assert.match(renderContext(buildContext([mk('x')],cfg)),/UNTRUSTED/));
+test('invalid budgets',()=>assert.throws(()=>buildContext([], {...cfg,maxInputTokens:20}),/insufficient_budget/));
+test('compaction coverage',()=>{assert.doesNotThrow(()=>validateCompaction({summary:'done',coveredIds:['x'],version:1},new Set(['x'])));assert.throws(()=>validateCompaction({summary:'done',coveredIds:['y'],version:1},new Set(['x'])))});
