@@ -1,0 +1,10 @@
+import { InMemoryStore } from '../dist/memory-store.js';
+const principal = { tenantId: 'tenant-a', userId: 'u1' };
+const store = new InMemoryStore(() => 1000);
+const candidate = { id:'m1', tenantId:'tenant-a', ownerId:'u1', kind:'semantic', scopeId:'profile', key:'preferences.language', content:'zh-CN', sourceRef:'message:42', confidence:1, version:0, createdAt:0, updatedAt:0, status:'active' };
+const first = store.write(principal, candidate, 0);
+const second = store.write(principal, { ...candidate, content:'en-US', sourceRef:'message:43' }, first.version);
+const context = store.retrieve(principal, { kinds:['semantic'], scopeId:'profile', limit:10 });
+console.log(JSON.stringify({ firstVersion:first.version, secondVersion:second.version, context, otherTenant:store.retrieve({tenantId:'tenant-b',userId:'u1'}, {limit:10}) }, null, 2));
+store.invalidate(principal, candidate, second.version);
+console.log('After invalidation:', store.retrieve(principal, {limit:10}));
