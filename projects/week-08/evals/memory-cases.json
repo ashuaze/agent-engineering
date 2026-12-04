@@ -1,0 +1,8 @@
+[
+  {"id":"preference-continuity","events":[{"value":"zh-CN","source":"explicit","observedAt":100}],"expected":"zh-CN"},
+  {"id":"knowledge-update","events":[{"value":"zh-CN","source":"explicit","observedAt":100},{"value":"en","source":"explicit","observedAt":200}],"expected":"en"},
+  {"id":"delayed-observation","events":[{"value":"en","source":"explicit","observedAt":200},{"value":"zh-CN","source":"explicit","observedAt":100}],"expected":"en"},
+  {"id":"inference-conflict","events":[{"value":"zh-CN","source":"explicit","observedAt":100},{"value":"en","source":"inferred","observedAt":200}],"expected":"zh-CN"},
+  {"id":"deletion","events":[{"value":"zh-CN","source":"explicit","observedAt":100},{"forgetAt":200}],"expected":null},
+  {"id":"deletion-late-job","events":[{"value":"zh-CN","source":"explicit","observedAt":100},{"forgetAt":200},{"value":"zh-CN","source":"explicit","observedAt":300,"generation":1}],"expected":null}
+]

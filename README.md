@@ -44,6 +44,7 @@
 | 05 | 2026-11-13 | [Tool Gateway、MCP、工具隔离、权限、审批与幂等](lessons/agent-engineering-week-05-2026-11-13.md) | [源码](projects/week-05/README.md) | 课程已归档 |
 | 06 | 2026-11-20 | [Context Engineering：预算、选择、压缩与可信边界](lessons/agent-engineering-week-06-2026-11-20.md) | [源码](projects/week-06/README.md) | 课程已归档 |
 | 07 | 2026-11-27 | [Memory 类型、存储模型与架构设计](lessons/agent-engineering-week-07-2026-11-27.md) | [源码](projects/week-07/README.md) | 会话正文归档与实践补齐 |
+| 08 | 2026-12-04 | [Memory Lifecycle Engineering：写入、检索、更新、遗忘与评测](lessons/agent-engineering-week-08-2026-12-04.md) | [源码](projects/week-08/README.md) | 会话正文归档与实践补齐 |
 
 <!-- ISSUES:END -->
 
@@ -60,7 +61,7 @@
 | Ⅰ · 执行内核 | 05 | Tool Gateway 与 MCP | 工具隔离、权限、审批与幂等 | 已发布 |
 | Ⅱ · 上下文与知识 | 06 | Context Engineering | Token 预算、信息选择、压缩与上下文构造 | 已发布 |
 | Ⅱ · 上下文与知识 | 07 | Memory 类型与架构 | Working / Session / Semantic / Episodic / Procedural | 已发布 |
-| Ⅱ · 上下文与知识 | 08 | Memory 生命周期 | 写入、检索、更新、遗忘、冲突与评测 | 规划中 |
+| Ⅱ · 上下文与知识 | 08 | Memory 生命周期 | 写入、检索、更新、遗忘、冲突与评测 | 已发布 |
 | Ⅱ · 上下文与知识 | 09 | RAG 数据工程 | Ingestion、Chunking、Metadata、ACL、版本更新 | 规划中 |
 | Ⅱ · 上下文与知识 | 10 | Retrieval Pipeline | BM25、Vector、Hybrid Search、Rerank | 规划中 |
 | Ⅲ · 编排与治理 | 11 | Planning 与 Routing | Agentic 与 Deterministic Workflow 的取舍 | 规划中 |
@@ -116,3 +117,5 @@ agent-engineering/
 - 第 06 期：12/12 离线测试及 Demo 通过；类型检查因缺少 `@types/node` 未通过；真实 tokenizer、模型 API、CI 未验证。详见 [项目 README](projects/week-06/README.md)。
 
 - 第 07 期：类型检查、12/12 离线测试和 Demo 通过；使用预装 TypeScript 5.8.3，未执行 npm install；真实 PostgreSQL/RLS、向量索引、模型 API、CI 未验证。详见 [项目 README](projects/week-07/README.md)。
+
+- 第 08 期：类型检查、15/15 离线测试、Demo、6/6 合成规则评测通过；预装 TypeScript 5.8.3，未执行 npm install；真实 PostgreSQL、RLS、向量索引、模型 API、CI 和分布式并发未验证。详见 [项目 README](projects/week-08/README.md)。
