@@ -1,0 +1,10 @@
+import {Ingestion, FakeIndex} from '../dist/ingestion.js';
+const store=new Ingestion(), index=new FakeIndex();
+const k={tenant:'acme',source:'wiki',externalId:'vpn'}, p={tenant:'acme',groups:['it']};
+const v1=store.begin(k,1,'hash-v1','parser@1'); store.setAcl(k,0,1,['it']);
+store.publish(v1,index.put(store.stage(v1,[{section:'VPN',page:1,text:'VPN 使用旧客户端'}])));
+const show=()=>store.retrieve(p,index.search('VPN')).map(c=>c.text);
+console.log('v1',show());
+const v2=store.begin(k,2,'hash-v2','parser@1'); const chunks=store.stage(v2,[{section:'VPN',page:1,text:'VPN 使用新客户端'}]); index.put(chunks);
+console.log('staging',show()); store.publish(v2,chunks.map(c=>c.id)); console.log('v2',show());
+store.setAcl(k,0,2,[]); console.log('revoked',show()); store.remove(k,3); console.log('deleted',show());
