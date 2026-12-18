@@ -1,0 +1,11 @@
+import {fakePlan,validate,route,OfflineGateway,approvalKey} from "./runtime.ts";
+const c={tenant:"demo-tenant",caseId:"CASE-317",runId:"R-1",revision:1,policyVersion:"p1",evidenceVersion:"e1"};
+const now={revision:1,policyVersion:"p1",evidenceVersion:"e1",permitted:true};
+const g=new OfflineGateway();
+console.log("route:",route("exception"),"steps:",validate(fakePlan(c.caseId),4,c.caseId).map(s=>s.id));
+console.log("without approval:",g.execute(c,now,undefined));
+console.log("lost reply:",g.execute(c,now,approvalKey(c),true));
+const next={...c,revision:2};
+console.log("replan:",g.execute(next,{...now,revision:2},approvalKey(next)));
+g.reconcile(next,"accepted");
+console.log("after reconciliation:",g.execute(next,{...now,revision:2},approvalKey(next)),"attempts:",g.writes);

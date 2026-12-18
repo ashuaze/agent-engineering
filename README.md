@@ -47,6 +47,7 @@
 | 08 | 2026-12-04 | [Memory Lifecycle Engineering：写入、检索、更新、遗忘与评测](lessons/agent-engineering-week-08-2026-12-04.md) | [源码](projects/week-08/README.md) | 会话正文归档与实践补齐 |
 | 09 | 2026-12-08 | [RAG Ingestion Engineering：从原始文档到可信知识索引](lessons/agent-engineering-week-09-2026-12-08.md) | [源码](projects/week-09/README.md) | 课程已归档 |
 | 10 | 2026-12-11 | [Retrieval Pipeline：从混合召回到可信证据排序](lessons/agent-engineering-week-10-2026-12-11.md) | [源码](projects/week-10/README.md) | 课程已归档 |
+| 11 | 2026-12-18 | [Planning & Routing：智能体的决策边界与执行编排](lessons/agent-engineering-week-11-2026-12-18.md) | [源码](projects/week-11/README.md) | 课程已归档 |
 
 <!-- ISSUES:END -->
 
@@ -66,7 +67,7 @@
 | Ⅱ · 上下文与知识 | 08 | Memory 生命周期 | 写入、检索、更新、遗忘、冲突与评测 | 已发布 |
 | Ⅱ · 上下文与知识 | 09 | RAG 数据工程 | Ingestion、Chunking、Metadata、ACL、版本更新 | 已发布 |
 | Ⅱ · 上下文与知识 | 10 | Retrieval Pipeline | BM25、Vector、Hybrid Search、Rerank | 已发布 |
-| Ⅲ · 编排与治理 | 11 | Planning 与 Routing | Agentic 与 Deterministic Workflow 的取舍 | 规划中 |
+| Ⅲ · 编排与治理 | 11 | Planning 与 Routing | Agentic 与 Deterministic Workflow 的取舍 | 已发布 |
 | Ⅲ · 编排与治理 | 12 | Model Gateway | 模型路由、缓存、可靠性与成本控制 | 规划中 |
 | Ⅲ · 编排与治理 | 13 | Agent Security | Prompt Injection、数据泄露、授权边界 | 规划中 |
 | Ⅲ · 编排与治理 | 14 | Observability | Trace、审计、故障定位与调试 | 规划中 |
@@ -125,3 +126,5 @@ agent-engineering/
 - 第 09 期：类型检查、16/16 离线测试、Demo 通过；预装 TypeScript 5.8.3，未执行 npm install；真实 OCR、embedding、PostgreSQL/RLS、向量索引、CI、分布式并发未验证。详见 [项目 README](projects/week-09/README.md)。
 
 - 第 10 期使用 Node.js 24.24.0、TypeScript 5.8.3，类型检查、20/20 离线测试和 Demo 通过，已完成 8 条合成查询的四组对照实验。未接入真实模型、向量数据库或生产权限服务，未运行 CI。详见 [项目 README](projects/week-10/README.md)。
+
+- 第 11 期：类型检查、21/21 离线测试、Demo 通过；未验证真实模型、外部服务、授权服务、持久化、分布式并发及 CI。详见 [项目 README](projects/week-11/README.md)。

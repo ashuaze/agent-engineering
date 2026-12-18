@@ -1,0 +1,28 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {drive,route,validate,fakePlan,approvalKey,operationKey,decide,OfflineGateway} from "../src/runtime.ts";
+const c={tenant:"demo-tenant",caseId:"CASE-317",runId:"R-1",revision:1,policyVersion:"p1",evidenceVersion:"e1"};
+const now={revision:1,policyVersion:"p1",evidenceVersion:"e1",permitted:true};
+const plan=()=>fakePlan(c.caseId);
+test("status does not call Planner",()=>assert.equal(route("status"),"fixed"));
+test("exception can propose a plan",()=>assert.equal(route("exception"),"planner"));
+test("ambiguous case asks, never guesses",()=>assert.equal(route("ambiguous"),"clarify"));
+test("topological ordering works on out-of-order input",()=>{const p=plan();p.steps.reverse();assert.equal(validate(p,4,c.caseId).at(-1)?.id,"s3");});
+test("unknown capability fails closed",()=>{const p=plan();assert.throws(()=>validate({...p,steps:[{...p.steps[0],cap:"toString"}]},4,c.caseId),/unknown capability/);});
+test("dependency cycle is rejected",()=>{const p=plan();p.steps[0]!.dependsOn=["s3"];assert.throws(()=>validate(p,4,c.caseId),/cyclic/);});
+test("unknown dependency fails",()=>{const p=plan();p.steps[0]!.dependsOn=["missing"];assert.throws(()=>validate(p,4,c.caseId),/unknown dependency/);});
+test("duplicate step fails",()=>{const p=plan();p.steps.push(p.steps[0]!);assert.throws(()=>validate(p,8,c.caseId),/duplicate step/);});
+test("budget and identity are server constraints",()=>{assert.throws(()=>validate(plan(),3,c.caseId),/budget/);assert.throws(()=>validate(plan(),4,"OTHER"),/invalid step/);});
+test("writes require both completed input branches",()=>{const p=plan();p.steps[2]!.dependsOn=["s1"];assert.throws(()=>validate(p,4,c.caseId),/missing write prerequisite/);});
+test("permission revoked denies even with approval",()=>assert.equal(decide(c,{...now,permitted:false},"not_attempted",approvalKey(c)),"denied"));
+test("stale policy or evidence cannot execute",()=>{for(const snapshot of [{...now,policyVersion:"p2"},{...now,evidenceVersion:"e2"}])assert.equal(decide(c,snapshot,"confirmed_absent",approvalKey(c)),"stale");});
+test("approval binds revision; logical operation does not",()=>{const next={...c,revision:2};assert.equal(operationKey(c),operationKey(next));assert.notEqual(approvalKey(c),approvalKey(next));assert.equal(decide(next,{...now,revision:2},"confirmed_absent",approvalKey(c)),"approval_required");});
+test("lost reply cannot trigger blind retry, even after replan",()=>{const g=new OfflineGateway(), next={...c,revision:2};assert.equal(g.execute(c,now,approvalKey(c),true),"unknown");assert.equal(g.execute(next,{...now,revision:2},approvalKey(next)),"reconcile");g.reconcile(next,"accepted");assert.equal(g.execute(next,{...now,revision:2},approvalKey(next)),"reuse");assert.equal(g.writes,1);});
+test("confirmed absence allows only a freshly approved retry",()=>{const g=new OfflineGateway(), next={...c,revision:2};g.execute(c,now,approvalKey(c),true);g.reconcile(c,"confirmed_absent");assert.equal(g.execute(next,{...now,revision:2},approvalKey(c)),"approval_required");assert.equal(g.execute(next,{...now,revision:2},approvalKey(next)),"accepted");assert.equal(g.writes,2);});
+test("logical operation isolated by tenant and case",()=>{assert.notEqual(operationKey(c),operationKey({...c,tenant:"other"}));assert.notEqual(operationKey(c),operationKey({...c,caseId:"other"}));});
+
+test("fixed route never runs Planner output and calls only the status read",()=>{const seen:string[]=[];const g=new OfflineGateway();const r=drive({intent:"status",command:c,now,budget:1,gateway:g,candidate:null,read:(kind)=>{seen.push(kind);return true;}});assert.deepEqual(seen,["read_case"]);assert.equal(r.result,"status_read");assert.equal(g.writes,0);});
+test("valid plan with failed prerequisite cannot issue a write",()=>{const g=new OfflineGateway();const r=drive({intent:"exception",command:c,now,budget:4,gateway:g,candidate:plan(),approval:approvalKey(c),read:(kind)=>kind==="read_case"});assert.equal(r.result,"read_failed");assert.deepEqual(r.completed,["s1"]);assert.equal(g.writes,0);});
+test("successful prerequisite reads still require explicit approval",()=>{const g=new OfflineGateway();const input={intent:"exception" as const,command:c,now,budget:4,gateway:g,candidate:plan(),read:()=>true};assert.equal(drive(input).result,"approval_required");assert.equal(g.writes,0);assert.equal(drive({...input,approval:approvalKey(c)}).result,"accepted");assert.equal(g.writes,1);});
+test("stale plan revision cannot use a fresh approval",()=>{const g=new OfflineGateway();const next={...c,revision:2};assert.equal(drive({intent:"exception",command:next,now:{...now,revision:2},budget:4,gateway:g,candidate:plan(),approval:approvalKey(next),read:()=>true}).result,"stale_plan");assert.equal(g.writes,0);});
+test("no additional work may follow the terminal write",()=>{const p=plan();p.steps.push({id:"late",cap:"read_case",caseId:c.caseId,dependsOn:["s3"]});assert.throws(()=>validate(p,5,c.caseId),/write must be terminal/);});
