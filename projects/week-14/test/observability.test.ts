@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {Journal,LossyTelemetry,manifest,checkFacts,readback,sent,sampleSpan,destinations} from "../src/observability.ts";
+function ready() {
+  const j=new Journal(manifest);
+  for(const f of checkFacts()) j.append(f);
+  for(const d of destinations) j.append(readback(d));
+  return j;
+}
+test("runner span alone is not release",()=>{const t=new LossyTelemetry();t.record(sampleSpan);
+  assert.equal(t.snapshot().length,1);assert.equal(new Journal(manifest).status().state,"incomplete")});
+test("all evidence without send is only ready",()=>assert.equal(ready().status().state,"ready-to-send"));
+test("correct receipt makes delivered",()=>{const j=ready();j.append(sent(j));assert.equal(j.status().state,"delivered")});
+test("lost traces don't revoke durable delivery",()=>{const j=ready();j.append(sent(j));const t=new LossyTelemetry();t.record(sampleSpan,true);
+  assert.equal(t.snapshot().length,0);assert.equal(j.status().state,"delivered")});
+test("wrong space ZIP blocks only index",()=>{const j=ready();j.append(readback("space","a2","zip-wrong"));
+  assert.deepEqual(j.status().missing,["readback:space"]);j.append(readback("space","a3"));
+  assert.equal(j.status().state,"ready-to-send")});
+test("later failure invalidates prior receipt",()=>{const j=ready();j.append(sent(j));j.append({...readback("github","a2"),ok:false});
+  assert.equal(j.status().state,"incomplete");j.append(readback("github","a3"));assert.equal(j.status().state,"ready-to-send")});
+test("failed tests block release",()=>{const j=ready();j.append({id:"fail",issue:"14",revision:"r1",attempt:"a2",kind:"check",check:"test",ok:false});
+  assert.deepEqual(j.status().missing,["check:test"])});
+test("send without evidence rejected",()=>{const j=new Journal(manifest);assert.throws(()=>j.append(sent(j)),/no matching/)});
+test("send with stale basis rejected",()=>{const j=ready();const f=sent(j);j.append(readback("space","a2"));assert.throws(()=>j.append(f),/no matching/)});
+test("empty receipt rejected",()=>{const j=ready();const f=sent(j);assert.throws(()=>j.append({...f,kind:"sent",receipt:"",basis:j.status().basis}),/no matching/)});
+test("wrong revision rejected",()=>{const j=ready();assert.throws(()=>j.append({...readback("space","a2"),revision:"r2"}),/wrong issue/)});
+test("wrong issue rejected",()=>{const j=ready();assert.throws(()=>j.append({...readback("space","a2"),issue:"15"}),/wrong issue/)});
+test("identical append idempotent",()=>{const j=ready();const f=readback("space","a1");const n=j.snapshot().length;
+  assert.equal(j.append(f),n);assert.equal(j.snapshot().length,n)});
+test("conflicting event identity rejected",()=>{const j=ready();assert.throws(()=>j.append(readback("space","a1","other")),/conflicting/)});
+test("replay reproduces evidence without effects",()=>{const j=ready();j.append(sent(j));assert.deepEqual(Journal.replay(manifest,j.snapshot()).status(),j.status())});
+test("snapshot cannot mutate journal",()=>{const j=ready();const f=j.snapshot();f.pop();assert.equal(j.snapshot().length,6)});
+test("telemetry drops extra content by explicit projection",()=>{const t=new LossyTelemetry();const withSecret={...sampleSpan,rawPrompt:"private",apiKey:"fake"};
+  t.record(withSecret);assert(!JSON.stringify(t.snapshot()).includes("private"));assert(!JSON.stringify(t.snapshot()).includes("fake"))});
+test("span links preserve cross-attempt association",()=>{const t=new LossyTelemetry();t.record({...sampleSpan,traceId:"trace-b",links:[{traceId:"trace-a",spanId:"span-a"}]});
+  assert.deepEqual(t.snapshot()[0]?.links,[{traceId:"trace-a",spanId:"span-a"}])});
+test("negative duration rejected",()=>assert.throws(()=>new LossyTelemetry().record({...sampleSpan,endMs:0}),/negative duration/));

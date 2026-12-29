@@ -1,0 +1,10 @@
+import {Journal,LossyTelemetry,manifest,checkFacts,readback,sent,sampleSpan,destinations} from "./observability.ts";
+const t=new LossyTelemetry(); t.record(sampleSpan);
+const j=new Journal(manifest); console.log("runner span ok, preview only:",j.status());
+for(const f of checkFacts())j.append(f);
+for(const d of destinations)j.append(readback(d,"a1",d==="space"?"zip-wrong":manifest.zip));
+console.log("wrong index:",j.status());
+j.append(readback("space","a2"));console.log("index repaired, no send receipt:",j.status());
+j.append(sent(j,"a2"));console.log("receipt joined:",j.status());
+const lost=new LossyTelemetry();lost.record(sampleSpan,true);
+console.log("spans after drop:",lost.snapshot().length,"pure replay:",Journal.replay(manifest,j.snapshot()).status());
