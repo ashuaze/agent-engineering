@@ -51,6 +51,7 @@
 | 12 | 2026-12-22 | [Model Gateway：模型路由、缓存、可靠性与成本控制](lessons/agent-engineering-week-12-2026-12-22.md) | [源码](projects/week-12/README.md) | 课程已归档 |
 | 13 | 2026-12-25 | [Agent Security：信任边界、Prompt Injection 与最小权限](lessons/agent-engineering-week-13-2026-12-25.md) | [源码](projects/week-13/README.md) | 课程已归档 |
 | 14 | 2026-12-29 | [Agent Observability：执行追踪、因果关系、审计与可重放调试](lessons/agent-engineering-week-14-2026-12-29.md) | [源码](projects/week-14/README.md) | 课程已归档 |
+| 15 | 2027-01-01 | [Agent Evals：从模型评测到生产级智能体质量工程](lessons/agent-engineering-week-15-2027-01-01.md) | [源码](projects/week-15/README.md) | 课程已归档 |
 
 <!-- ISSUES:END -->
 
@@ -74,7 +75,7 @@
 | Ⅲ · 编排与治理 | 12 | Model Gateway | 模型路由、缓存、可靠性与成本控制 | 已发布 |
 | Ⅲ · 编排与治理 | 13 | Agent Security | Prompt Injection、数据泄露、授权边界 | 已发布 |
 | Ⅲ · 编排与治理 | 14 | Observability | Trace、审计、故障定位与调试 | 已发布 |
-| Ⅲ · 编排与治理 | 15 | Evals | 评测集、工具调用质量、回归与对抗测试 | 规划中 |
+| Ⅲ · 编排与治理 | 15 | Evals | 评测集、工具调用质量、回归与对抗测试 | 已发布 |
 | Ⅳ · 综合实战 | 16 | Production Agent Project | 整合 Runtime、Tools、Memory、RAG、安全和评测 | 规划中 |
 
 第 16 期后计划持续进入更高级专题，如多 Agent 协作、长期任务调度、分布式执行、一致性、成本与质量优化，而不是重新循环基础概念。
@@ -137,3 +138,4 @@ agent-engineering/
 - 第 13 期：类型检查、18/18 离线测试、演示通过；未验证真实模型、授权或外部服务、数据库、分布式并发、远程 CI。详见 [项目 README](projects/week-13/README.md)。
 
 - 第 14 期：类型检查、19/19 离线测试和 Demo 通过；仅模拟事件、证据回读和遥测，不验证真实 OTel SDK/Collector、模型、业务服务、持久化、分布式并发或 CI。详见 [项目 README](projects/week-14/README.md)。
+- 第 15 期：类型检查、25/25 离线测试和 Demo 通过；四题三次模拟运行、独立日期/漏检/副作用评分、回归门槛；未运行真实模型、LLM judge、业务服务、生产存储、分布式执行或 CI。详见 [项目 README](projects/week-15/README.md)。
